@@ -39,6 +39,7 @@
 ```
 src/mdx-combine.html   комбайн: форма, конвертер, frontmatter, библиотеки, Preview
 scripts/check.mjs      линтер src/*.html без зависимостей
+tools/normalize-eol.mjs приведение переводов строк к LF
 .vscode/tasks.json     открыть комбайн в Edge, запустить линтер
 KEYS.md                ключи localStorage: форматы, просмотр, правка, копия
 ```
@@ -52,3 +53,15 @@ node scripts/check.mjs
 Зависимостей нет. Проверяет `src/*.html`: формат дат, `toc` как `true`/`false`, `authorIds` списком, отсутствие `description`, PERSIST без `title`/`content`/`published`, чистоту slugify, вставку ссылки в DOM перед `click()`, тайминг `revokeObjectURL`, метку сборки, дубли `id`, битые `getElementById`, нечётные обратные кавычки. В VS Code — задача **«Проверка: линтер комбайна»**.
 
 Ключи памяти и рецепты правки — в [KEYS.md](KEYS.md).
+
+## Переводы строк
+
+`.editorconfig` требует `end_of_line = lf`, но файлы, пришедшие из Windows, могут быть с CRLF. Нормализация — скриптом, из корня репозитория:
+
+```bash
+node tools/normalize-eol.mjs --dry   # посмотреть, что будет затронуто
+node tools/normalize-eol.mjs         # применить
+node tools/normalize-eol.mjs --dry   # контроль: «требуют правки: 0»
+```
+
+Скрипт снимает BOM, меняет CRLF и одиночные CR на LF, пишет UTF-8 без BOM; `node_modules`, `.git`, `dist`, `build`, `.astro` не обходит. Запускать на чистом рабочем дереве и отдельным коммитом — после нормализации diff по файлу будет целиком.
