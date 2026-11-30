@@ -1,6 +1,6 @@
 # Ключи памяти и библиотек: просмотр и правка
 
-Инструкция для `mem-2026/mdx-combine-clean`, public, ветка `main` — https://sourcecraft.dev/mem-2026/mdx-combine-clean
+Инструкция для `mem-2026/mdx-combine-clean2`, public, ветка `main` — https://sourcecraft.dev/mem-2026/mdx-combine-clean2
 
 Комбайн: build 1.2.3. Донар: `mem-2026/mdx-combine`, ветка `qwen-coder-roses-v2-1`, коммит `a5c4a2e`.
 
