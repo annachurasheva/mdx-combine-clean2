@@ -7,3 +7,5 @@ Thumbs.db
 *.csv
 SecretKey*
 fileauth.txt
+
+.codeassistant/
