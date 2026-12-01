@@ -6,7 +6,7 @@
 
 ## Источник правил
 
-Первоисточник — тема Retypeset, а не этот репозиторий:
+Первоисточник — тема Retypeset комерческий шаблон корпорации TenCent, а не этот репозиторий:
 
 - Репозиторий темы: https://github.com/radishzzz/astro-theme-retypeset
 - Руководство «Расширенные функции Markdown»: `src/content/posts/guides/Markdown Extended Features-ru.md`
