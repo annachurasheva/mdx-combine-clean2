@@ -59,10 +59,12 @@
     .suggest div { padding: 0.4rem 0.6rem; cursor: pointer; font-size: 0.85rem; }
     .suggest div:hover { background: #eaf2f8; }
     .note-popup { position: fixed; z-index: 60; max-width: 260px; background: var(--primary); color: #fff; padding: 0.5rem 0.7rem; border-radius: 4px; font-size: 0.8rem; line-height: 1.35; box-shadow: 0 4px 12px rgba(0,0,0,0.25); pointer-events: none; display: none; white-space: pre-wrap; }
-    .author-edit { display: none; margin-top: 1rem; border: 1px solid #d4e6f1; background: #f4f9fc; border-radius: 6px; padding: 1rem; }
-    .author-edit.open { display: block; }
-    .author-edit .warn { color: var(--error); font-size: 0.8rem; margin: 0.4rem 0; }
-    .author-edit .row { display: flex; gap: 0.6rem; margin-top: 0.6rem; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none; align-items: center; justify-content: center; z-index: 60; }
+    .modal.open { display: flex; }
+    .modal .box { background: #fff; padding: 1.25rem; border-radius: 8px; width: min(440px, 92vw); }
+    .modal .box h3 { margin-top: 0; }
+    .modal .warn { color: var(--error); font-size: 0.8rem; margin: 0.4rem 0; }
+    .modal .row { display: flex; gap: 0.6rem; margin-top: 0.6rem; }
     .preview-edit { background: #1e1e1e; color: #fff; padding: 1.5rem; border: 1px solid #1e1e1e; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9rem; line-height: 1.45; resize: vertical; min-height: 14rem; }
     .preview-edit:focus { border-color: var(--primary); }
     .preview-edit[readonly] { background: #2b2b2b; color: #cfd6dc; cursor: default; }
@@ -73,7 +75,7 @@
 <body>
 
 <div class="container">
-  <h1>MDX-комбайн · розы</h1><span class="build-badge" id="buildStamp">build: 1.2.4</span>
+  <h1>MDX-комбайн · розы</h1><span class="build-badge" id="buildStamp">build: 1.2.5</span>
   <p>Генератор постов для Astro/Retypeset: frontmatter по ТЗ + конвертация HTML в Markdown. Защита от пустых полей, память повторяющихся полей.</p>
 
   <div class="hint">
@@ -170,16 +172,19 @@
     <small>Имя файла всегда = slug заголовка: &lt;slug&gt;.md. abbrlink в имени файла не участвует</small>
   </div>
 
-  <div class="author-edit" id="authorEditPanel">
-    <label for="authorEditName">Имя автора</label>
-    <input type="text" id="authorEditName" />
-    <div class="warn">Имя автора входит в опубликованные статьи. Переименование повлияет только на будущие посты.</div>
-    <label for="authorEditNote">Аннотация</label>
-    <textarea id="authorEditNote" rows="3" placeholder="Что это за автор: персона или организация"></textarea>
-    <div class="error-msg" id="authorEditErr"></div>
-    <div class="row">
-      <button type="button" id="authorEditSave" class="btn-gen">Сохранить</button>
-      <button type="button" id="authorEditCancel" class="btn-reset">Отмена</button>
+  <div class="modal" id="authorModal">
+    <div class="box">
+      <h3>Редактировать автора</h3>
+      <label for="authorEditName">Имя автора</label>
+      <input type="text" id="authorEditName" />
+      <div class="warn">Имя автора входит в опубликованные статьи. Переименование повлияет только на будущие посты.</div>
+      <label for="authorEditNote">Аннотация</label>
+      <textarea id="authorEditNote" rows="3" placeholder="Что это за автор: персона или организация"></textarea>
+      <div class="error-msg" id="authorEditErr"></div>
+      <div class="row">
+        <button type="button" id="authorEditSave" class="btn-gen">Сохранить</button>
+        <button type="button" id="authorEditCancel" class="btn-reset">Отмена</button>
+      </div>
     </div>
   </div>
   <div class="note-popup" id="notePopup"></div>
@@ -769,7 +774,7 @@
   const authorsLibListEl = document.getElementById('authorsLibList');
   const tagsLibMoreEl = document.getElementById('tagsLibMore');
   const authorsLibMoreEl = document.getElementById('authorsLibMore');
-  const authorEditPanelEl = document.getElementById('authorEditPanel');
+  const authorModalEl = document.getElementById('authorModal');
   const authorEditNameEl = document.getElementById('authorEditName');
   const authorEditNoteEl = document.getElementById('authorEditNote');
   const authorEditErrEl = document.getElementById('authorEditErr');
@@ -898,13 +903,20 @@
     renderLib('tags');
     renderLib('authors');
   }
-  function currentToken(value) {
-    const idx = value.lastIndexOf(',');
-    return (idx >= 0 ? value.slice(idx + 1) : value).trim();
+  // Токен — часть поля между запятыми, в которой стоит курсор (а не последний отрезок).
+  function currentTokenRange(input) {
+    const value = input.value;
+    const pos = (input.selectionStart === null || input.selectionStart === undefined)
+      ? value.length
+      : input.selectionStart;
+    const start = value.lastIndexOf(',', pos - 1) + 1;
+    let end = value.indexOf(',', pos);
+    if (end < 0) end = value.length;
+    return { start: start, end: end, text: value.slice(start, end).trim() };
   }
   function updateSuggest(kind) {
     const cfg = libKind(kind);
-    const tok = currentToken(cfg.input.value);
+    const tok = currentTokenRange(cfg.input).text;
     cfg.suggest.textContent = '';
     cfg.suggest.classList.remove('open');
     if (!tok) return;
@@ -917,12 +929,14 @@
       const n = r[cfg.field];
       const row = document.createElement('div');
       row.textContent = n;
+      // mousedown, а не click: иначе поле успевает потерять фокус и список закрывается
       row.addEventListener('mousedown', (e) => {
         e.preventDefault();
-        const val = cfg.input.value;
-        const idx = val.lastIndexOf(',');
-        const head = idx >= 0 ? val.slice(0, idx + 1) + ' ' : '';
-        cfg.input.value = head + n;
+        // Подставляем в тот отрезок, где стоит курсор, — хвост поля не ломается.
+        const range = currentTokenRange(cfg.input);
+        const head = cfg.input.value.slice(0, range.start);
+        const tail = cfg.input.value.slice(range.end);
+        cfg.input.value = head + (head.trim() ? ' ' : '') + n + tail;
         cfg.input.dispatchEvent(new Event('input'));
         cfg.input.dispatchEvent(new Event('change'));
         cfg.suggest.classList.remove('open');
@@ -956,12 +970,12 @@
     authorEditNameEl.value = rec.author;
     authorEditNoteEl.value = rec.note || '';
     authorEditErrEl.classList.remove('visible');
-    authorEditPanelEl.classList.add('open');
+    authorModalEl.classList.add('open');
     authorEditNameEl.focus();
   }
   function closeAuthorEdit() {
     editingAuthor = null;
-    authorEditPanelEl.classList.remove('open');
+    authorModalEl.classList.remove('open');
   }
   function saveAuthorEdit() {
     const newName = authorEditNameEl.value.trim();
@@ -994,6 +1008,9 @@
     });
     document.getElementById('authorEditSave').addEventListener('click', saveAuthorEdit);
     document.getElementById('authorEditCancel').addEventListener('click', closeAuthorEdit);
+    // Модальное окно: закрытие кликом по фону и по Escape.
+    authorModalEl.addEventListener('click', (e) => { if (e.target === authorModalEl) closeAuthorEdit(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && authorModalEl.classList.contains('open')) closeAuthorEdit(); });
   }
 
   // ============ 9. СОХРАНЕНИЕ: ТОЛЬКО СРЕДСТВАМИ БРАУЗЕРА ============
