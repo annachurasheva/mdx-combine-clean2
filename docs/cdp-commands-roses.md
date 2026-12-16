@@ -1,4 +1,4 @@
-﻿# CDP-команды для комбайна mdx-combine (roses) — терминал VS Code
+# CDP-команды для комбайна mdx-combine (roses) — терминал VS Code
 #
 # Логика из KEYS.md (разделы 2-5), переписана под соединение через порт.
 # Порт: localhost:9230 (параметр $Port скрипта Run-MDX-CDN-roses.ps1).
@@ -43,7 +43,7 @@ $wsUrl = "ws://127.0.0.1:9230/devtools/page/..."  # <- из шага 0
 # ПРОВЕРКА ПЕРЕД ОТПРАВКОЙ: url дескриптора должен начинаться ровно с того file://,
 # откуда открыт комбайн (mdx-combine или mdx-combine-clean2 — см. §0).
 # file:// с другим путём = другой origin, ключи пустые. http/https = другой origin.
-$expr = "JSON.stringify(Object.keys(localStorage)).filter(k=>k.startsWith("mdxc:roses:")).sort())"
+$expr = 'JSON.stringify(Object.keys(localStorage).filter(k=>k.startsWith("mdxc:roses:")).sort())'
 
 $payload = @{ id = 1; method = "Runtime.evaluate"; params = @{ expression = $expr; returnByValue = $true } } | ConvertTo-Json -Depth 6 -Compress
 

@@ -1,4 +1,4 @@
-# Run-MDX-CDN-roses.ps1 — Edge с CDP-портом для ветки `astro-projects\mdx-combine-clean2`
+# Run-MDX-CDP-roses.ps1 — Edge с CDP-портом для ветки `astro-projects\mdx-combine-clean2`
 # Профиль отдельный: C:\Users\An\serv6675\Edge_test_v21 — закладок, входов в аккаунты
 # и куки профиля main в нём нет. Память комбайна при этом в своём пространстве имён
 # (localStorage с префиксом mdxc:roses:), поэтому с main не пересекается.
@@ -108,3 +108,4 @@ try {
 } catch {
     Write-Host "[WARN] Не удалось настроить маршрут через CDP: $($_.Exception.Message). Загрузки пойдут по настройкам профиля." -ForegroundColor Yellow
 }
+
