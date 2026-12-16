@@ -1,4 +1,4 @@
-# Run-MDX-roses.ps1 — Edge с CDP-портом для ветки `astro-projects\mdx-combine-clean2`
+# Run-MDX-CDN-roses.ps1 — Edge с CDP-портом для ветки `astro-projects\mdx-combine-clean2`
 # Профиль отдельный: C:\Users\An\serv6675\Edge_test_v21 — закладок, входов в аккаунты
 # и куки профиля main в нём нет. Память комбайна при этом в своём пространстве имён
 # (localStorage с префиксом mdxc:roses:), поэтому с main не пересекается.
@@ -46,7 +46,6 @@ $edgeArgs = @(
     '--start-maximized',
     '--disk-cache-size=1',
     '--media-cache-size=1',
-    '--aggressive-cache-discard',
     '--disable-features=BackForwardCache',
     '--disable-session-crashed-bubble',
     "--remote-debugging-port=$Port",
@@ -66,10 +65,10 @@ try {
         try { $ver = Invoke-RestMethod "http://127.0.0.1:$Port/json/version" -TimeoutSec 2; break }
         catch { Start-Sleep -Milliseconds 300 }
     }
-    if ($ver -and $ver.webSocketDebuggerUrl) {
+    if ($ver -is [PSCustomObject] -and $ver.webSocketDebuggerUrl) {
         if (-not (Test-Path $PostsDir)) { New-Item -ItemType Directory -Path $PostsDir -Force | Out-Null }
         $ws = [System.Net.WebSockets.ClientWebSocket]::new()
-        $cts = [System.Threading.CancellationTokenSource]::new(6000)
+        $cts = [System.Threading.CancellationTokenSource]::new(20000)
         $ws.ConnectAsync([Uri]$ver.webSocketDebuggerUrl, $cts.Token).GetAwaiter().GetResult()
         # JSON собираем через ConvertTo-Json: ручная склейка строки с кавычками —
         # источник невалидного запроса, который порт молча отклоняет.
@@ -77,15 +76,11 @@ try {
             id     = 1
             method = 'Browser.setDownloadBehavior'
             params = @{
-                behavior      = 'allow'
-                downloadPath  = $PostsDir
-                eventsEnabled = $true
+                behavior     = 'allow'
+                downloadPath = $PostsDir
             }
         } | ConvertTo-Json -Depth 5 -Compress
 
-        $ws = [System.Net.WebSockets.ClientWebSocket]::new()
-        $cts = [System.Threading.CancellationTokenSource]::new(6000)
-        $ws.ConnectAsync([Uri]$ver.webSocketDebuggerUrl, $cts.Token).GetAwaiter().GetResult()
         $seg = [ArraySegment[byte]]::new([Text.Encoding]::UTF8.GetBytes($payload))
         $ws.SendAsync($seg, [System.Net.WebSockets.WebSocketMessageType]::Text, $true, $cts.Token).GetAwaiter().GetResult()
 
@@ -105,7 +100,7 @@ try {
             Write-Host "[WARN] Порт отклонил маршрут: $($reply.error.message). Файл уйдёт в загрузки Edge." -ForegroundColor Yellow
         } else {
             Write-Host "[INFO] Маршрут продукта настроен: $PostsDir" -ForegroundColor Green
-            Write-Host "       (это папка блога astro-theme-retypeset, НЕ mdx-combine)" -ForegroundColor DarkGray
+            Write-Host "       (это папка блога r-crimea-exp, НЕ mdx-combine)" -ForegroundColor DarkGray
         }
     } else {
         Write-Host "[WARN] CDP не ответил — маршрут по настройкам профиля." -ForegroundColor Yellow
