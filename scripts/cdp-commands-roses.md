@@ -1,11 +1,11 @@
-# CDP-команды для комбайна mdx-combine (roses) — терминал VS Code
+﻿# CDP-команды для комбайна mdx-combine (roses) — терминал VS Code
 #
 # Логика из KEYS.md (разделы 2-5), переписана под соединение через порт.
-# Порт: localhost:9230 (параметр $Port скрипта Run-MDX-roses.ps1).
+# Порт: localhost:9230 (параметр $Port скрипта Run-MDX-CDN-roses.ps1).
 # Происходит ДВА шага, и путать их нельзя:
 #   шаг 1 — curl к  http://127.0.0.1:9230/json   (список вкладок, НЕ /json/version)
 #   шаг 2 — WebSocket к webSocketDebuggerUrl ТОЙ вкладки, чей url начинается
-#           с file:///C:/astro-projects/mdx-combine/src/mdx-combine.html
+#           с file:///C:/astro-projects/mdx-combine-clean2/src/mdx-combine.html
 # Только во вкладке (не в root CDP) виден localStorage страницы.
 #
 # Правила из KEYS.md, которые остаются в силе:
@@ -23,6 +23,13 @@
 
 # В ответе найти объект { "type": "page", "url": "file:///C:/astro-projects/..." }
 # и взять его webSocketDebuggerUrl. Остальные вкладки (blank, devtools) — пропустить.
+# ВАЖНО — два разных пути (главная причина «пустого localStorage»):
+#   скрипт Run-MDX-CDN-roses.ps1 открывает: file:///C:/astro-projects/mdx-combine-clean2/src/mdx-combine.html
+#   файл лежит:                          C:\astro-projects\mdx-combine-clean2\src\mdx-combine.html
+#   KEYS.md:                             src/mdx-combine.html
+# Это РАЗНЫЕ origin (разный путь file://) — localStorage между ними НЕ общий.
+# Правку делайте во вкладке, чей url совпадает с тем, где комбайн реально открыт.
+# Признак «не та вкладка»: url в дескрипторе не начинается с file:///C:/astro-projects/...
 curl -s http://127.0.0.1:9230/json
 
 ---
@@ -33,7 +40,10 @@ curl -s http://127.0.0.1:9230/json
 # Все команды раздела 2-5 выполняются этим же блоком: меняется только $expr.
 
 $wsUrl = "ws://127.0.0.1:9230/devtools/page/..."  # <- из шага 0
-$expr = "JSON.stringify(Object.keys(localStorage).filter(k=>k.startsWith("mdxc:roses:")).sort())"
+# ПРОВЕРКА ПЕРЕД ОТПРАВКОЙ: url дескриптора должен начинаться ровно с того file://,
+# откуда открыт комбайн (mdx-combine или mdx-combine-clean2 — см. §0).
+# file:// с другим путём = другой origin, ключи пустые. http/https = другой origin.
+$expr = "JSON.stringify(Object.keys(localStorage)).filter(k=>k.startsWith("mdxc:roses:")).sort())"
 
 $payload = @{ id = 1; method = "Runtime.evaluate"; params = @{ expression = $expr; returnByValue = $true } } | ConvertTo-Json -Depth 6 -Compress
 
@@ -59,6 +69,8 @@ else { Write-Host $reply.result.result.value }
 
 ---
 
+# Все команды ниже — во вкладке file:///C:/astro-projects/mdx-combine-clean2/src/mdx-combine.html
+# (или без -clean2 — смотря откуда открыт). Если в /json такого url нет — команды правят НЕ ту вкладку.
 ## 2. Посмотреть, что лежит (KEYS.md §2)
 
 # 2a. Все ключи комбайна (в $expr из шаблона):
@@ -124,6 +136,11 @@ JSON.stringify({tags:JSON.parse(localStorage.getItem("mdxc:roses:tags_lib")||"[]
 # а интерфейс до Ctrl+R всё равно покажет старое (правило №2).
 
 # Частая ошибка: подключились к /json/version (root CDP), а не к вкладке.
+# Признаки «не та вкладка / не тот origin»:
+#   - url НЕ начинается с file:///C:/astro-projects/...
+#   - url file:// — но с другим путём (mdx-combine vs mdx-combine-clean2) = другой origin
+#   - url http/https = другой origin, ключи mdxc:roses: пустые
+# Правило: url дескриптора должен посимвольно совпадать с адресной строкой вкладки комбайна.
 # Там localStorage пустой — вы решите, что «не работает». Признак: url в дескрипторе
 # не начинается с file:///C:/astro-projects/mdx-combine/src/mdx-combine.html.
 
