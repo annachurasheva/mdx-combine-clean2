@@ -1,6 +1,6 @@
 # Test-1-3-0 — тестовый набор для проверки VK/OK/RuTube-директив
 
-Версия комбайна: **build: 1.3.0** (`src/mdx-combine.html`).
+Версия комбайна: **build: 1.3.1** (`src/mdx-combine.html`).
 
 Два слоя проверки:
 - **Слой A (форма)** — синтетические id, проверяем только распознавание и построение директивы (комбайн в сеть не ходит).
@@ -15,7 +15,7 @@
 === ТЕСТ 1: RuTube video голой строкой ===
 https://rutube.ru/video/b3b915154715af61381fb9d7b139d8df/
 
-=== ТЕСТ 2: RuTube shorts голой строкой (UPPERCASE → lowercase) ===
+=== ТЕСТ 2: RuTube shorts голой строкой (UPPERCASE → lowercase, auto-ratio 9/16) ===
 https://rutube.ru/shorts/50E3A199C40B792F907DD70A095D1DF7/
 
 === ТЕСТ 3: RuTube embed-iframe ===
@@ -35,6 +35,9 @@ https://vk.com/video-12345678_456239017
 
 === ТЕСТ 6C: VK embed-iframe с мусор-параметрами ===
 <iframe src="https://vk.com/video_ext.php?oid=-12345678&id=456239017&autoplay=1&foo=bar" width="640" height="360" allowfullscreen></iframe>
+
+=== ТЕСТ 6D: VK embed-iframe с не-hex hash (комбайн пропускает как есть) ===
+<iframe src="https://vk.com/video_ext.php?oid=-12345678&id=456239017&hash=zzz" width="640" height="360" allowfullscreen></iframe>
 
 === ТЕСТ 7: OK.ru video голой строкой ===
 https://ok.ru/video/1234567890
@@ -95,13 +98,14 @@ https://ok.ru/video/5828101802628
 | # | Ожидаемая строка в Preview | Результат |
 |---|---|---|
 | 1 | `::rutube{id="b3b915154715af61381fb9d7b139d8df"}` | ☐ |
-| 2 | `::rutube{id="50e3a199c40b792f907dd70a095d1df7"}` (lowercase) | ☐ |
+| 2 | `::rutube{id="50e3a199c40b792f907dd70a095d1df7" ratio="9/16"}` (lowercase + auto-ratio) | ☐ |
 | 3 | `::rutube{id="b3b915154715af61381fb9d7b139d8df"}` (мусор-атрибуты `width`, `frameBorder`, `allow`, `webkitAllowFullScreen`, `mozallowfullscreen` отброшены) | ☐ |
 | 4 | `::vk{oid="-12345678" id="456239017"}` (без hash) | ☐ |
 | 5 | `::vk{oid="-12345678" id="456239017"}` (та же, legacy vk.com) | ☐ |
 | 6A | `::vk{oid="-12345678" id="456239017"}` (без hash, warn НЕТ) | ☐ |
 | 6B | `::vk{oid="-12345678" id="456239017" hash="abc123def456"}` | ☐ |
 | 6C | `::vk{oid="-12345678" id="456239017"}` (autoplay/foo отброшены) | ☐ |
+| 6D | `::vk{oid="-12345678" id="456239017" hash="zzz"}` (не-hex hash проброшен как есть, warn НЕТ) | ☐ |
 | 7 | `::ok{id="1234567890"}` | ☐ |
 | 8 | `::ok{id="1234567890"}` (`data-options` отброшен) | ☐ |
 | 9 | `[Отличное видео про розы](https://rutube.ru/video/...)` — не тронута | ☐ |
@@ -115,7 +119,7 @@ https://ok.ru/video/5828101802628
 | 13 | Директивы не тронуты | ☐ |
 
 Сноски к таблице:
-- **6A/6B/6C:** хост в директиву не входит — его подставит тема (`vkvideo.ru`); проверяем распознавание `oid`/`id`/`hash` и отбрасывание мусора.
+- **6A/6B/6C/6D:** хост в директиву не входит — его подставит тема (`vkvideo.ru`); проверяем распознавание `oid`/`id`/`hash` и отбрасывание посторонних параметров. `hash` комбайн пробрасывает как есть, без валидации и warn (в т.ч. не-hex, тест 6D) — проверку hex 8-40 делает тема (TASK-006H).
 - **2:** lowercase делает либо комбайн, либо тема; проверить, что в Preview уже lowercase — иначе зафиксировать, где именно приводится.
 
 ---
@@ -147,8 +151,8 @@ https://ok.ru/video/5828101802628
 
 ## 🔍 Блок 4: Дополнительные проверки
 
-- **F12 → Console:** warn про VK-ссылки без hash (6A) — НЕТ; warn про ratio у vk/ok — НЕТ; warn про r2be.ru — НЕТ.
-- **Бейдж build:** рядом с заголовком должно быть `build: 1.3.0`. Строка над заголовком и бейдж показывают одно и то же число (иначе заголовок станет красным).
+- **F12 → Console:** warn про VK-ссылки без hash (6A) — НЕТ; warn про не-hex hash (6D) — НЕТ (комбайн молчит, валидирует тема); warn про ratio у vk/ok — НЕТ; warn про r2be.ru — НЕТ.
+- **Бейдж build:** рядом с заголовком должно быть `build: 1.3.1`. Строка над заголовком и бейдж показывают одно и то же число (иначе заголовок станет красным).
 
 ---
 
