@@ -1,6 +1,7 @@
 # Run-MDX-roses.ps1 — комбайн в выделенном профиле Edge (порт CDP и доставка НЕ используются: канон clean2).
 #Requires -Version 7.0
 param(
+    [switch]$AsTab,
     [string]$ProfileDir = '',
     [string]$ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 )
@@ -38,4 +39,5 @@ Write-Host "Комбайн открывается в выделенном про
 Write-Host "- Профиль: $ProfileDir"
 Write-Host "- Файл:    $url"
 Write-Host "  Другой профиль: -ProfileDir `"путь`". Память (библиотеки, тема) живёт в профиле." -ForegroundColor DarkGray
+if (-not $AsTab) { $edgeArgs += '--new-window' }
 Start-Process -FilePath $EdgePath -ArgumentList $edgeArgs
