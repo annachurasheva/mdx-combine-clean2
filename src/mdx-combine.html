@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <!-- build: 1.3.1 -->
+  <!-- build: 1.3.2 -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MDX-комбайн · розы</title>
@@ -164,7 +164,7 @@ html[data-theme=light] .preview-edit,html[data-theme=light] pre{background:#2413
 <body>
 
 <div class="container">
-  <h1>MDX-комбайн · розы</h1><span class="build-badge" id="buildStamp">build: 1.3.1</span>
+  <h1>MDX-комбайн · розы</h1><span class="build-badge" id="buildStamp">build: 1.3.2</span>
   <p>Генератор постов для Astro/Retypeset: frontmatter по ТЗ + конвертация HTML в Markdown. Защита от пустых полей, память повторяющихся полей.</p>
 
   <div class="hint">
@@ -709,11 +709,12 @@ html[data-theme=light] .preview-edit,html[data-theme=light] pre{background:#2413
   };
 
   // ---- Конфиг VK Видео ----
-  // С 16-07-2026 домен vk.com утратил легитимность как источник плеера: в разметке
-  // iframe всегда использует vkvideo.ru. Домены vk.com / www.vk.com / m.vk.com
-  // оставлены только для legacy-распознавания уже существующих ссылок.
+  // Канон embed-хоста — vk.com (именно его формирует обработчик темы, docs/VK.md);
+  // vkvideo.ru — watch-страница; vk.ru (и www./m. варианты) — зеркало того же плеера.
+  // Нормализация хоста снимает www./m./music., поэтому в hostPattern достаточно
+  // vk.ru / vk.com / vkvideo.ru.
   const vkConfig = {
-    hostPattern: /^vkvideo\.ru$|^vk\.com$/,
+    hostPattern: /^vk(?:video)?\.(?:ru|com)$/,
     skipDirective: /^::vk\{/,
     countRe: /vk(?:video)?\.(?:ru|com)/gi,
     parseId: function(u) {
