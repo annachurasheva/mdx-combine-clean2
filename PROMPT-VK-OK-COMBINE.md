@@ -138,6 +138,14 @@ buildDirective }` (имена — на твоё усмотрение, смысл
 - Версию поднять до 1.3.2 в обоих местах; регресс youtube и тесты §3.1–14 без изменений.
 
 ## 1.8. Микроправка по статической сверке (build 1.3.3)
+- RuTube embed (rutube.ru/play/embed/HEX32): распознавание формы `/play/embed/HEX32`
+  в конфиге (`rutubeConfig.parseId`) и iframe-src `rutube.ru/play/embed/`
+  (`iframeToVideoDirective`) — подтверждено; форма зафиксирована явными комментариями.
+  Тест 3 слоя A → `::rutube{id="HEX32"}` (id lowercase, без ratio).
+- Остальное (§1.7) подтверждено: vk/ok iframe-ветки есть, vk.ru в hostPattern, версия 1.3.2 в обоих местах.
+- Версия поднята до 1.3.3 в обоих местах; регресс youtube/vk/ok без изменений.
+
+## 1.8. Микроправка по статической сверке (build 1.3.3)
 - В коде нет распознавания RuTube embed: ни формы /play/embed/HEX32 в конфиге, ни iframe-src
   rutube.ru/play/embed/ (проверка 'play/embed' = FAIL). Добавить форму и iframe-ветку по образцу
   vk/ok (id 32 hex, lowercase, без ratio). Тест 3 слоя A обязан дать ::rutube{id="HEX32"}.
