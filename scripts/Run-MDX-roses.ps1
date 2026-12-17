@@ -17,7 +17,7 @@ $EdgePath = $EdgeCandidates | Where-Object { Test-Path $_ } | Select-Object -Fir
 if (-not $EdgePath) { Write-Error "Не найден Edge: $($EdgeCandidates -join ', ')"; exit 1 }
 
 if (-not $ProfileDir) {
-    $known = @('C:\Users\An\serv6675\Edge_test_mdx-combine', 'C:\Users\An\serv6675\Edge_test_v21')
+    $known = @('C:\Users\An\serv6675\Edge_test_v21', 'C:\Users\An\serv6675\Edge_test_mdx-combine')  # канон: v21 = память
     $ProfileDir = $known | Where-Object { Test-Path $_ } | Select-Object -First 1
     if (-not $ProfileDir) { $ProfileDir = $known[0] }
 }

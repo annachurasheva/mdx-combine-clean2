@@ -6,7 +6,7 @@
 #Requires -Version 7.0
 
 param(
-    [string]$ProfileDir = "C:\Users\An\serv6675\Edge_test_v21",
+    [string]$ProfileDir = "C:\Users\An\serv6675\Edge_cdp_sandbox",  # CDP только в песочнице; память в Edge_test_v21
     [int]$Port = 9230,
     [string]$ProjectRoot = "C:\astro-projects\mdx-combine-clean2",
     # Куда уходит продукт при открытом порте (без диалога «С этим именем сохранять?»).
