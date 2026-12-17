@@ -1,8 +1,9 @@
 # Run-MDX-CDP-roses.ps1 — Edge с CDP-портом для ветки `astro-projects\mdx-combine-clean2`
-# Профиль отдельный: C:\Users\An\serv6675\Edge_test_v21 — закладок, входов в аккаунты
-# и куки профиля main в нём нет. Память комбайна при этом в своём пространстве имён
-# (localStorage с префиксом mdxc:roses:), поэтому с main не пересекается.
-# Нужен общий профиль — запускать с параметром: -ProfileDir "C:\Users\An\serv6675\Edge_test_mdx-combine"
+# Профиль — отдельная песочница C:\Users\An\serv6675\Edge_cdp_sandbox: закладок, входов
+# в аккаунты и куки основного профиля в нём нет. Память комбайна живёт в своём
+# пространстве имён (localStorage с префиксом mdxc:roses:) в каноническом профиле
+# Edge_test_v21 — CDP его не трогает (см. KEYS.md, «Канонический профиль комбайна»).
+# Нужен другой профиль — запускать с параметром: -ProfileDir "путь".
 #Requires -Version 7.0
 
 param(
