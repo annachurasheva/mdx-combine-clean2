@@ -160,7 +160,18 @@ html[data-theme=light] .preview-edit,html[data-theme=light] pre{background:#2413
 .rc-theme{position:fixed;top:14px;right:14px;z-index:80;width:42px;height:42px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35);padding:0}
 .rc-theme:hover{color:var(--petal);border-color:var(--rose);transform:translateY(-1px)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head>
+/* modal-top: окно правки автора — к верхней кромке окна браузера, по центру. */
+.modal.open {
+  align-items: flex-start !important;
+  justify-content: center !important;
+  padding: 10px 12px 24px !important;
+  overflow-y: auto !important;
+}
+.modal .box {
+  margin: 0 auto !important;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+}</style></head>
 <body>
 
 <div class="container">
