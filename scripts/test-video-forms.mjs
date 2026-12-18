@@ -1,5 +1,5 @@
-// scripts/test-video-forms.mjs v3 — поведенческий гейт видео-конвертеров (без браузера).
-// Лечение ReferenceError и на загрузке, и на вызовах; запасной путь — весь основной script.
+// scripts/test-video-forms.mjs v4 — поведенческий гейт видео-конвертеров (без браузера).
+// v4: const-конфиги дочитываются тем же vm-контекстом (лексическое окружение, не песочница).
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
@@ -70,13 +70,16 @@ function attempt() {
     throw loadErr;
   }
 }
+const grabConfigs = s => vm.runInContext('({ youtubeConfig, rutubeConfig, vkConfig, okConfig })', s);
 let fail = 0, lines = [];
 const check = (n, ok) => { lines.push((ok ? 'PASS  ' : 'FAIL  ') + n); if (!ok) fail++; };
 const body = r => (typeof r === 'string' ? r : (r && (r.text ?? r.body ?? r.md)) ?? String(r));
-function runTests(s) {
+function runTests(s, K) {
   fail = 0; lines = [];
-  const { iframeToVideoDirective, bareVideoLinksToDirectives, youtubeConfig, rutubeConfig, vkConfig, okConfig } = s;
+  const { iframeToVideoDirective, bareVideoLinksToDirectives } = s;
+  const { youtubeConfig, rutubeConfig, vkConfig, okConfig } = K;
   if (typeof iframeToVideoDirective !== 'function' || typeof bareVideoLinksToDirectives !== 'function') throw new Error('converters not exposed');
+  if (!rutubeConfig || !vkConfig || !okConfig || !youtubeConfig) throw new Error('rutubeConfig is not defined');
   const HEX = 'b3b915154715af61381fb9d7b139d8df';
   check('iframe rutube embed', iframeToVideoDirective('https://rutube.ru/play/embed/' + HEX) === '::rutube{id="' + HEX + '"}');
   check('iframe rutube UPPERCASE->lower', iframeToVideoDirective('https://rutube.ru/play/embed/' + HEX.toUpperCase()) === '::rutube{id="' + HEX + '"}');
@@ -106,9 +109,9 @@ function runTests(s) {
   check('структура: vk.ru в hostPattern', /vk\.ru/.test(html));
   check('структура: skipDirective x4', (html.match(/skipDirective:/g) || []).length >= 4);
 }
-let sandbox = null;
+let sandbox = null, K = null;
 for (let i = 0; i < 20; i++) {
-  try { sandbox = attempt(); runTests(sandbox); break; }
+  try { sandbox = attempt(); K = grabConfigs(sandbox); runTests(sandbox, K); break; }
   catch (e) {
     const m = /([A-Za-z_$][\w$]*) is not (?:defined|a function)/.exec(e.message || '');
     if (!m || i === 19) { console.error(lines.join('\n')); throw e; }
